@@ -1,0 +1,11 @@
+{
+  "name": "semver",
+  "spec": "SPEC.md",
+  "files": ["semver.py"],
+  "language": "python",
+  "test_cmd": "python3 tests/ladder.py",
+  "max_rounds": 60,
+  "stall_rounds": 3,
+  "ci_timeout": 120,
+  "ctx_chars": 14000
+}

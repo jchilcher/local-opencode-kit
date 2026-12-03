@@ -1,0 +1,16 @@
+# mini-swe-agent overrides for a local OpenAI-compatible model (use with -c swebench.yaml -c local.yaml)
+agent:
+  step_limit: 100
+  cost_limit: 0
+environment:
+  executable: podman
+  pull_timeout: 900
+model:
+  model_name: openai/local
+  cost_tracking: ignore_errors
+  model_kwargs:
+    api_base: http://127.0.0.1:8080/v1
+    drop_params: true
+    parallel_tool_calls: false
+    temperature: 0.6
+    max_tokens: 6144

@@ -1,0 +1,58 @@
+# local-opencode-kit
+
+Make a local open-weight model behave more like a persistent coding agent inside [opencode](https://opencode.ai):
+test, fix, re-check against the spec, and only then stop. Built and measured on one consumer machine (RTX 4060 8 GB,
+32 GB RAM) with Qwen3.6-35B-A3B through llama.cpp, plus the benchmark and grading tools used to measure it.
+
+**Status: v1 in progress.** Numbers marked *pending* land before release.
+
+## What is in it
+
+| path | what |
+|---|---|
+| `opencode/agent/lean.md` | short agent prompt for small-context local models: understand, change, verify, iterate; files under ~200 lines, no shell heredocs |
+| `opencode/agent/tdd.md` | test-first variant: write tests, see them fail, implement, re-check against the spec |
+| `opencode/plugin/verify-loop.js` | in interactive sessions: re-prompts when the agent stops with failing or unrun checks, then sends one spec re-check turn |
+| `opencode/plugin/tdd-guard.js` | for the `tdd` agent: blocks source edits until a test file exists and has been run; blocks shell writes into code files |
+| `opencode/oc-run.ps1`, `oc-run.sh` | `opencode run` plus spec re-check turns (scripted runs exit on idle, so the plugin cannot re-prompt there) |
+| `opencode/opencode.local.json` | provider config for a plain llama-server at `http://127.0.0.1:8080/v1` |
+| `docs/hardware.md` | llama-server flags for a 35B MoE on 8 GB VRAM, opencode limits, measured speeds |
+| `bench/` | headless opencode benchmark: 12 small tasks with hidden tests, 4 larger projects with a hidden test ladder, mutation-based test quality check |
+| `swebench/` | SWE-bench Verified with a local model and rootless podman |
+
+## Install
+
+1. Start llama-server with the model (see `docs/hardware.md`).
+2. Windows: `powershell -ExecutionPolicy Bypass -File install.ps1` - Linux/macOS: `sh install.sh`.
+   Both copy the agents and plugins into `~/.config/opencode` and add a `local` provider (an existing `opencode.json`
+   is backed up and kept).
+3. `opencode --agent lean` (or `--agent tdd`). For scripted runs: `oc-run.ps1 "task"` / `oc-run.sh "task"`.
+
+## Results (Qwen3.6-35B-A3B Q4_K_M, 32k context)
+
+| experiment | result |
+|---|---|
+| 12 held-out tasks, `lean` agent, 3 runs | 10/12 every run; the same two one-test misses each time; median ~100 s per task |
+| same, `tdd` agent | 10/12, same misses, median 163 s: test-first is a process guarantee, not an accuracy gain here |
+| spec re-check turn after the agent stops | one larger project went from 0 to 90/90 tests (the first run quit after 10 minutes without testing) |
+| output cap 4096 -> 8192 tokens | one project from 0 to 41/90 (truncated file writes had overflowed the window) |
+| 4 larger projects, mean score | 0.31 -> ~0.61 with both fixes; single runs vary a lot (one project: 43, 30, 40 of 100) |
+| prompt optimization (GEPA, 78 rollouts) | best prompt 17/20 vs 30/36 for the hand-written one on held-out tasks: no real gain, 30% slower |
+| splitting big tasks into per-file sessions | 0/2 (vs 40 and 41 in one session): the model ignored the per-part size limits |
+| hidden test quality (mutation score) | 0.865-1.0 per task, no flaky tests |
+| SWE-bench Verified, 20 easy instances | *pending* |
+
+## Reproduce
+
+```
+cd bench
+python opencode_bench.py --model local/qwen3.6-35b-a3b --agent lean --modes implement --label lean-r1
+python opencode_bench.py --model local/qwen3.6-35b-a3b --agent lean --tasks hard --modes implement \
+  --timeout 2400 --recheck 3 --label hard-r1
+python test_quality.py --out results/test_quality
+```
+Needs Python 3.10+ with pytest, and opencode on PATH. Results land in `results/ocbench/<label>/results.jsonl`.
+
+## License
+
+MIT
