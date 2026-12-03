@@ -4,11 +4,11 @@
 #   - provider "local" (llama-server at http://127.0.0.1:8080/v1) merged into ~/.config/opencode/opencode.json;
 #     an existing opencode.json is backed up first and its other settings are kept
 #   - oc-run.ps1 -> ~/.config/opencode/bin
-# Usage: powershell -ExecutionPolicy Bypass -File install.ps1 [-BaseUrl http://127.0.0.1:8080/v1]
-param([string]$BaseUrl = 'http://127.0.0.1:8080/v1')
+# Usage: powershell -ExecutionPolicy Bypass -File install.ps1 [-BaseUrl http://127.0.0.1:8080/v1] [-ConfigDir <dir>]
+param([string]$BaseUrl = 'http://127.0.0.1:8080/v1', [string]$ConfigDir = (Join-Path $HOME '.config\opencode'))
 $ErrorActionPreference = 'Stop'
 $src = Join-Path $PSScriptRoot 'opencode'
-$dst = Join-Path $HOME '.config\opencode'
+$dst = $ConfigDir
 foreach ($d in 'agent', 'plugin', 'bin') { New-Item -ItemType Directory -Force (Join-Path $dst $d) | Out-Null }
 Copy-Item (Join-Path $src 'agent\*.md') (Join-Path $dst 'agent') -Force
 Copy-Item (Join-Path $src 'plugin\*.js') (Join-Path $dst 'plugin') -Force
