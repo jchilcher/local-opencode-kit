@@ -14,6 +14,7 @@ test, fix, re-check against the spec, and only then stop. Built and measured on 
 | `opencode/agent/tdd.md` | test-first variant: write tests, see them fail, implement, re-check against the spec |
 | `opencode/plugin/verify-loop.js` | in interactive sessions: re-prompts when the agent stops with failing or unrun checks, then sends one spec re-check turn |
 | `opencode/plugin/tdd-guard.js` | for the `tdd` agent: blocks source edits until a test file exists and has been run; blocks shell writes into code files |
+| `opencode/plugin/size-guard.js` | for `lean`/`tdd`: blocks any single write or edit that adds more than 250 lines to a code file (long writes break the tool call or hit the output cap) |
 | `opencode/oc-run.ps1`, `oc-run.sh` | `opencode run` plus spec re-check turns (scripted runs exit on idle, so the plugin cannot re-prompt there) |
 | `opencode/opencode.local.json` | provider config for a plain llama-server at `http://127.0.0.1:8080/v1` |
 | `docs/hardware.md` | llama-server flags for a 35B MoE on 8 GB VRAM, opencode limits, measured speeds |

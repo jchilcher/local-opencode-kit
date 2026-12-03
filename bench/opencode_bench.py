@@ -184,7 +184,7 @@ def run_case(a, task, mode, root):
     subprocess.run(["git", "init", "-q"], cwd=case)  # opencode treats the git root as the project
     t0 = time.time()
     evf = open(os.path.join(case, "..", f"{task}-{mode}.events.jsonl"), "w", encoding="utf-8")
-    env = dict(os.environ, OPENCODE_VERIFY="1" if a.verify else "0")
+    env = dict(os.environ, OPENCODE_VERIFY="1" if a.verify else "0", OPENCODE_SIZE_GUARD="1" if getattr(a, "size_guard", False) else "0")
     events, errs, timed_out, session, rounds, rc = [], [], False, None, 0, None
     msg = prompt
     if getattr(a, "decompose", False) and hard:
@@ -214,7 +214,7 @@ def run_case(a, task, mode, root):
         sol = os.path.join(case, "solution.py")
         code = open(sol, encoding="utf-8").read() if os.path.exists(sol) else ""
         ok, n_pass, n_tot, last = harness.run_tests(task, code) if code else (False, 0, 0, "no solution.py")
-    row = {"task": task, "mode": mode, "model": a.model, "agent": a.agent or "build", "verify": a.verify, "label": a.label, "pass": ok, "tests": f"{n_pass}/{n_tot}",
+    row = {"task": task, "mode": mode, "model": a.model, "agent": a.agent or "build", "verify": a.verify, "size_guard": getattr(a, "size_guard", False), "label": a.label, "pass": ok, "tests": f"{n_pass}/{n_tot}",
            "score": 1.0 if ok else (n_pass / n_tot if n_tot else 0.0), "wall_s": round(wall, 1), "timeout": timed_out,
            "exit": rc, "solution_lines": code.count("\n"), "pytest_last": last,
            "stderr_tail": err.strip()[-400:], "recheck_rounds": rounds, "decompose": bool(getattr(a, "decompose", False) and hard), "session": session,
@@ -232,6 +232,7 @@ def main():
     ap.add_argument("--agent", default=None, help="opencode agent name (e.g. lean); default = build")
     ap.add_argument("--timeout", type=int, default=1200)
     ap.add_argument("--recheck", type=int, default=0, help="max outer re-check turns after the agent stops (same session)")
+    ap.add_argument("--size-guard", action="store_true", help="enable the size-guard plugin (blocks single writes over 250 lines)")
     ap.add_argument("--decompose", action="store_true", help="hard tier: plan -> one fresh session per part -> integrate")
     ap.add_argument("--out", default="results/ocbench")
     a = ap.parse_args()
