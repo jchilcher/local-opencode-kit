@@ -19,7 +19,7 @@ how to hand it work it can finish, and what to do when it goes wrong. Every rule
 | Other features | no web search, no image input, no subagents in the `lean`/`tdd` agents | all of these |
 
 What it does well: small to medium, well-specified tasks (a function, a module, a bug with a reproducible test) with
-tests to check against. On our 12-task benchmark it passes 10 of 12, every run. On 20 easy SWE-bench issues it
+tests to check against. On our 12-task benchmark it passed 11 of 12 in the one run of the shipped setup (10 of 12 in three runs of an earlier prompt). On 20 easy SWE-bench issues it
 resolves 13 with compaction.
 
 ## The setup that works
@@ -35,6 +35,35 @@ resolves 13 with compaction.
 - **Scripted runs** (`opencode run`): use `oc-run.ps1` / `oc-run.sh`. `opencode run` exits as soon as the agent goes
   idle, so the plugin's re-check never lands there; the wrapper adds it. That one turn took a project from 0 to 90/90.
 
+## First step on a real project: give it your tests (verify-cmd)
+
+The model iterates until *its own* checks pass. When it misreads the spec, it writes the same mistake into its test and
+its code, everything passes, and it stops, confidently wrong. The fix is to let it iterate against *your* tests:
+
+1. In the project root, create `.opencode/verify-cmd` with one line, the command that runs your real tests, e.g.
+   `python -m pytest -q` or `npm test`. (Or set `OPENCODE_VERIFY_CMD` to that command.)
+2. Turn the verify loop on for the `lean` agent: set `OPENCODE_VERIFY=1` before starting opencode
+   (PowerShell `$env:OPENCODE_VERIFY = '1'`, bash `export OPENCODE_VERIFY=1`). The `tdd` agent has it on by default.
+3. Work in an interactive session (`opencode`), not `opencode run`, which exits before the plugin can act.
+
+Each time the agent stops after changing files, the plugin runs that command. If it fails, the agent gets the failing
+output and is told to fix the cause and run it again, up to 5 times (`OPENCODE_VERIFY_MAX`). When it passes, a spec
+re-check turn follows (a second one if that turn changed files; `OPENCODE_RECHECK`, default 2). Keep the command fast (seconds) and read-only: it runs every time the agent stops. The plugin
+logs what it did to `opencode-verify-loop.log` in your temp folder.
+
+**What we measured** (one run per row; two tasks the model usually misses by one test):
+
+| Where the tests were | Task | Result | Failing checks fed back | Time |
+|---|---|---|---|---|
+| in the project | INI parser | 14/14 | 1 | 7 min |
+| outside the project (agent cannot read them) | INI parser | 14/14 | 1 | 23 min |
+| in the project / outside | IPv4 validator | 20/20 | 0 (passed on its own, so this says nothing about verify-cmd) | 3 min |
+
+In both INI runs the first check failed, the plugin sent the failure back, and the next check passed. No test file was
+edited. This is two runs on one task: it shows the loop works, not how often it rescues a task. With the tests outside
+the project the agent only sees the failure output, so it took three times as long. Keep tests in the project when you
+can, and tell the agent not to edit them.
+
 ## Giving it work it can finish
 
 1. **One task per session, small enough to finish.** A function, a module under ~200 lines, one bug. Not "build the
@@ -45,7 +74,7 @@ resolves 13 with compaction.
    work against the file in its re-check turn.
 3. **Spell out the qualifiers and edge cases.** Its most common failure (16 of 30 analyzed failures) was a missed edge
    case, and the most stubborn was a qualifier: the spec said "ASCII digits", it used `str.isdigit()`, which also
-   accepts other scripts' digits, in every run. If an edge case matters, list it as an example.
+   accepts other scripts' digits, in most runs. If an edge case matters, list it as an example.
 4. **Give it tests, or ask for them first.** The success rate tracks whether it can run something that fails. Existing
    tests: name the command. No tests: use `--agent tdd`. "Done" without a test run means nothing with this model.
 5. **Keep files small.** One file per concern, under ~200 lines. Whole-file rewrites of 500+ lines were its worst
@@ -88,7 +117,7 @@ trimmed conversation is a forgetful one: details from early in the session fade.
 | Test files full of broken quoting (Windows) | it wrote files through shell heredocs | the `lean`/`tdd` prompts forbid it; remind it to use the write/edit tools |
 | It rewrites the whole file for a one-line change | weak edit habits | ask for a minimal edit with the edit tool; size-guard limits the damage |
 | It fixes the test instead of the code | gaming its own check | tell it the test reflects the spec and must not change |
-| Passes its own tests, fails yours | it tested its own reading of the spec | give it your failing case as an example and re-run |
+| Passes its own tests, fails yours | it tested its own reading of the spec | set up verify-cmd with your tests (see above), or give it your failing case as an example |
 | Very slow replies | the GPU is shared (a game, another job) or the session is long | close other GPU work; start a fresh session |
 | Nothing happens at all | the model server is not running or still loading | check `http://127.0.0.1:8080/health` |
 

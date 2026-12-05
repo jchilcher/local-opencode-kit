@@ -35,7 +35,8 @@ test, fix, re-check against the spec, and only then stop. Built and measured on 
 
 | experiment | result |
 |---|---|
-| 12 held-out tasks, `lean` agent, 3 runs | 10/12 every run; the same two one-test misses each time; median ~100 s per task |
+| 12 held-out tasks, the shipped setup (`lean` + size-guard), 1 run | **11/12**; the miss is one test (the spec says ASCII digits); median 111 s per task |
+| same, an earlier `lean` prompt without size-guard, 3 runs | 10/12 every run; the same two one-test misses each time; median ~100 s |
 | same, `tdd` agent | 10/12, same misses, median 163 s: test-first is a process guarantee, not an accuracy gain here |
 | spec re-check turn after the agent stops | one larger project went from 0 to 90/90 tests (the first run quit after 10 minutes without testing) |
 | output cap 4096 -> 8192 tokens | one project from 0 to 41/90 (truncated file writes had overflowed the window) |

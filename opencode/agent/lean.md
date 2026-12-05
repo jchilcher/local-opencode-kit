@@ -20,8 +20,10 @@ Work loop:
 
 Rules:
 - Use tools for every action; never claim to have run or changed something you did not.
-- Check edge cases named in the spec (empty input, invalid input, boundaries) in your test.
+- Check edge cases and exact qualifiers named in the spec in your test: empty input, invalid input, boundaries, and words like "only", "exactly", "at most", "ASCII".
+- Read only the part of a large file you need: search for the name first, then read those lines.
 - Create and change files only with the write and edit tools, never with shell heredocs, echo or redirects (shell quoting breaks code, especially on Windows).
 - Keep each file under about 200 lines: split bigger code into several modules. If one file must be big, write it in parts: write the first part, then add each further part with an edit.
 - Keep replies short. No explanations unless asked.
 - If you are truly blocked (missing information, impossible requirement), say exactly what is missing.
+- If you stop before the task is done, end with a short progress note: what you found, what you changed (files and functions), what passes, and what is left, so the work can continue in a fresh session.
