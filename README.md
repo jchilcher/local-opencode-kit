@@ -41,7 +41,8 @@ test, fix, re-check against the spec, and only then stop. Built and measured on 
 | prompt optimization (GEPA, 78 rollouts) | best prompt 17/20 vs 30/36 for the hand-written one on held-out tasks: no real gain, 30% slower |
 | splitting big tasks into per-file sessions | 0/2 (vs 40 and 41 in one session): the model ignored the per-part size limits |
 | hidden test quality (mutation score) | 0.865-1.0 per task, no flaky tests |
-| SWE-bench Verified, 20 easy instances | *pending* |
+| SWE-bench Verified, 20 easy instances (mini-swe-agent) | **7/20 resolved (35%)**; most unresolved runs died from a context-window overflow, not a wrong fix |
+| final setup vs. old prompt, 4 larger projects (head-to-head) | `lean` + size-guard: mean 0.47, 115 min; old prompt: 0.45, 145 min. Same score, 20% faster; without size-guard the new prompt collapsed (1/100) |
 
 ## Reproduce
 
