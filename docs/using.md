@@ -24,10 +24,12 @@ resolves 13 with compaction.
 
 ## The setup that works
 
+- **Turn the verify loop on:** set `OPENCODE_VERIFY=1` before starting opencode. It is off by default for `lean`
+  (on by default only for `tdd`); without it you get neither the failure re-prompts nor the re-check turn.
 - **Agent:** `opencode --agent lean` for everyday work, `--agent tdd` when you want tests written first (same success
   rate in our runs, about 60% slower, but you always get a test file).
 - **Plugins** (installed by `install.ps1` / `install.sh`): `verify-loop` re-prompts when the agent stops with failing
-  or unrun checks and adds one "check against the spec" turn; `size-guard` refuses single writes over 250 lines;
+  or unrun checks and then adds a "check against the spec" turn (up to 2); `size-guard` refuses single writes over 250 lines;
   `tdd-guard` blocks source edits before a test exists (only for `tdd`).
 - **Limits:** context 32768 and output 8192 in `opencode.json`, matching the server's `-c`. With output 4096 long
   writes were cut off and one project scored 0; with a context limit larger than the server's, requests fail instead
@@ -56,13 +58,14 @@ logs what it did to `opencode-verify-loop.log` in your temp folder.
 | Where the tests were | Task | Result | Failing checks fed back | Time |
 |---|---|---|---|---|
 | in the project | INI parser | 14/14 | 1 | 7 min |
-| outside the project (agent cannot read them) | INI parser | 14/14 | 1 | 23 min |
+| outside the project | INI parser | 14/14 | 1 | 23 min |
 | in the project / outside | IPv4 validator | 20/20 | 0 (passed on its own, so this says nothing about verify-cmd) | 3 min |
 
 In both INI runs the first check failed, the plugin sent the failure back, and the next check passed. No test file was
-edited. This is two runs on one task: it shows the loop works, not how often it rescues a task. With the tests outside
-the project the agent only sees the failure output, so it took three times as long. Keep tests in the project when you
-can, and tell the agent not to edit them.
+edited. This is two runs on one task: it shows the loop works, not how often it rescues a task. Moving the tests outside the
+project does not hide them: the plugin's message includes the command, and the agent ran it itself and read the output.
+The 23-minute run also had two context compactions; we did not isolate why it was slower. Tell the agent not to edit
+your tests.
 
 ## Giving it work it can finish
 

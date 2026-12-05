@@ -12,7 +12,7 @@ test, fix, re-check against the spec, and only then stop. Built and measured on 
 |---|---|
 | `opencode/agent/lean.md` | short agent prompt for small-context local models: understand, change, verify, iterate; files under ~200 lines, no shell heredocs |
 | `opencode/agent/tdd.md` | test-first variant: write tests, see them fail, implement, re-check against the spec |
-| `opencode/plugin/verify-loop.js` | in interactive sessions: re-prompts when the agent stops with failing or unrun checks, then sends one spec re-check turn |
+| `opencode/plugin/verify-loop.js` | in interactive sessions (needs `OPENCODE_VERIFY=1` for `lean`; on by default for `tdd`): re-prompts when the agent stops with failing or unrun checks, then sends one spec re-check turn |
 | `opencode/plugin/tdd-guard.js` | for the `tdd` agent: blocks source edits until a test file exists and has been run; blocks shell writes into code files |
 | `opencode/plugin/size-guard.js` | for `lean`/`tdd`: blocks any single write or edit that adds more than 250 lines to a code file (long writes break the tool call or hit the output cap) |
 | `opencode/oc-run.ps1`, `oc-run.sh` | `opencode run` plus spec re-check turns (scripted runs exit on idle, so the plugin cannot re-prompt there) |
@@ -28,7 +28,8 @@ test, fix, re-check against the spec, and only then stop. Built and measured on 
 2. Windows: `powershell -ExecutionPolicy Bypass -File install.ps1` - Linux/macOS: `sh install.sh`.
    Both copy the agents and plugins into `~/.config/opencode` and add a `local` provider (an existing `opencode.json`
    is backed up and kept).
-3. `opencode --agent lean` (or `--agent tdd`). For scripted runs: `oc-run.ps1 "task"` / `oc-run.sh "task"`.
+3. Set `OPENCODE_VERIFY=1` (PowerShell `$env:OPENCODE_VERIFY = '1'`, bash `export OPENCODE_VERIFY=1`), then
+   `opencode --agent lean` (or `--agent tdd`). Without it the verify loop stays off for `lean`. For scripted runs: `oc-run.ps1 "task"` / `oc-run.sh "task"`.
 4. Read `docs/using.md` before your first real task: this model needs work handed to it differently than a frontier model.
 
 ## Results (Qwen3.6-35B-A3B Q4_K_M, 32k context)
