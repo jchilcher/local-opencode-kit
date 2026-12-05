@@ -26,3 +26,13 @@ Gotchas we hit:
   (60 cut off a correct fix before it was submitted).
 - Processes started with `nohup ... &` from an ssh session can be killed when the session closes; use
   `systemd-run --user`.
+
+## Compaction (mini-swe-agent)
+
+With a 32k window most failed runs died from a context overflow, not a wrong fix. `compact_swebench.py` runs the stock SWE-bench runner with one change: when the conversation nears 26k tokens (the server's own count), a separate call writes a progress note (issue, findings, exact changes, what was verified, next step) and the conversation restarts from the task plus that note; the container keeps every file change. Same model, same 20 instances: 7/20 resolved without, 13/20 with.
+
+```
+COMPACT_AT_TOKENS=26000 python compact_swebench.py swebench --subset verified --split test --filter <ids> \
+  -c swebench.yaml -c local.yaml -c agent.step_limit=150 -o runs/compact -w 1
+```
+Idea from "You don't need long context" (arXiv 2611.05306).

@@ -4,7 +4,7 @@ Make a local open-weight model behave more like a persistent coding agent inside
 test, fix, re-check against the spec, and only then stop. Built and measured on one consumer machine (RTX 4060 8 GB,
 32 GB RAM) with Qwen3.6-35B-A3B through llama.cpp, plus the benchmark and grading tools used to measure it.
 
-**Status: v1 in progress.** Numbers marked *pending* land before release.
+**Status: v1.** Measured on one consumer machine; see the results below.
 
 ## What is in it
 
@@ -19,7 +19,7 @@ test, fix, re-check against the spec, and only then stop. Built and measured on 
 | `opencode/opencode.local.json` | provider config for a plain llama-server at `http://127.0.0.1:8080/v1` |
 | `docs/hardware.md` | llama-server flags for a 35B MoE on 8 GB VRAM, opencode limits, measured speeds |
 | `bench/` | headless opencode benchmark: 12 small tasks with hidden tests, 4 larger projects with a hidden test ladder, mutation-based test quality check |
-| `swebench/` | SWE-bench Verified with a local model and rootless podman |
+| `swebench/` | SWE-bench Verified with a local model and rootless podman; `compact_swebench.py` adds compaction to mini-swe-agent |
 
 ## Install
 
@@ -42,6 +42,7 @@ test, fix, re-check against the spec, and only then stop. Built and measured on 
 | splitting big tasks into per-file sessions | 0/2 (vs 40 and 41 in one session): the model ignored the per-part size limits |
 | hidden test quality (mutation score) | 0.865-1.0 per task, no flaky tests |
 | SWE-bench Verified, 20 easy instances (mini-swe-agent) | **7/20 resolved (35%)**; most unresolved runs died from a context-window overflow, not a wrong fix |
+| same 20, with end-of-conversation compaction (`swebench/compact_swebench.py`) | **13/20 resolved (65%)**: +8 gained, 2 lost. When the context nears 26k of 32k tokens the model writes a progress note and continues in a fresh conversation |
 | final setup vs. old prompt, 4 larger projects (head-to-head) | `lean` + size-guard: mean 0.47, 115 min; old prompt: 0.45, 145 min. Same score, 20% faster; without size-guard the new prompt collapsed (1/100) |
 
 ## Reproduce
