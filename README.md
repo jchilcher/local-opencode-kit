@@ -17,6 +17,7 @@ test, fix, re-check against the spec, and only then stop. Built and measured on 
 | `opencode/plugin/size-guard.js` | for `lean`/`tdd`: blocks any single write or edit that adds more than 250 lines to a code file (long writes break the tool call or hit the output cap) |
 | `opencode/oc-run.ps1`, `oc-run.sh` | `opencode run` plus spec re-check turns (scripted runs exit on idle, so the plugin cannot re-prompt there) |
 | `opencode/opencode.local.json` | provider config for a plain llama-server at `http://127.0.0.1:8080/v1` |
+| `docs/using.md` | **start here**: how this model differs from a frontier model, how to give it work it can finish, and what to do when it goes wrong |
 | `docs/hardware.md` | llama-server flags for a 35B MoE on 8 GB VRAM, opencode limits, measured speeds |
 | `bench/` | headless opencode benchmark: 12 small tasks with hidden tests, 4 larger projects with a hidden test ladder, mutation-based test quality check |
 | `swebench/` | SWE-bench Verified with a local model and rootless podman; `compact_swebench.py` adds compaction to mini-swe-agent |
@@ -28,6 +29,7 @@ test, fix, re-check against the spec, and only then stop. Built and measured on 
    Both copy the agents and plugins into `~/.config/opencode` and add a `local` provider (an existing `opencode.json`
    is backed up and kept).
 3. `opencode --agent lean` (or `--agent tdd`). For scripted runs: `oc-run.ps1 "task"` / `oc-run.sh "task"`.
+4. Read `docs/using.md` before your first real task: this model needs work handed to it differently than a frontier model.
 
 ## Results (Qwen3.6-35B-A3B Q4_K_M, 32k context)
 
