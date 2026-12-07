@@ -2,9 +2,14 @@
 
 Make a local open-weight model behave more like a persistent coding agent inside [opencode](https://opencode.ai):
 test, fix, re-check against the spec, and only then stop. Built and measured on one consumer machine (RTX 4060 8 GB,
-32 GB RAM) with Qwen3.6-35B-A3B through llama.cpp, plus the benchmark and grading tools used to measure it.
+32 GB RAM, later 48 GB) with Qwen3.6-35B-A3B through llama.cpp, plus the benchmark and grading tools used to measure it.
 
 **Status: v1.** Measured on one consumer machine; see the results below.
+
+![Replay of a real session: the agent writes the code and its own test, the test fails, the agent fixes the bug](docs/demo.gif)
+
+A replay of one real session on that machine, sped up (about 2 minutes of work in 46 seconds). One of the runs that
+went well: not every task does, see the results below. Write-up: <https://techloom.it/blog/local-model-coding-agent-opencode-8gb-gpu/>
 
 ## What is in it
 

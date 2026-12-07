@@ -1,7 +1,9 @@
 """Headless opencode benchmark (2026-12-02): validates local models as opencode backends on agentic coding tasks.
 
 Each case is a fresh directory with spec.md (+ a buggy solution.py in fix mode) and a project opencode.json that allows
-file edits and python/pytest only (no other shell, no web, nothing outside the directory). opencode runs headless:
+file edits and shell commands (curl, wget, Invoke-WebRequest, pip and git push are denied, as are the web tool and
+opencode's access outside the directory). This is not a sandbox: commands the model runs have your user's rights, so
+run the benchmark on a machine or account where that is acceptable. opencode runs headless:
   opencode run --dir <case> -m <provider/model> --format json --auto "<prompt>"
 Scoring uses the task's hidden tests (eval/tasks/<task>/test_hidden.py, never copied into the case dir).
 
@@ -32,8 +34,9 @@ PERMS = {
     "$schema": "https://opencode.ai/config.json",
     "permission": {
         "edit": "allow", "read": "allow", "webfetch": "deny", "external_directory": "deny",
-        "bash": {"*": "deny", "python *": "allow", "python3 *": "allow", "py *": "allow", "pytest*": "allow",
-                 "ls*": "allow", "dir*": "allow", "cat *": "allow", "type *": "allow"},
+        # allow by default (2026-12-07): deny-by-default blocked ~11% of the model's own checks on Windows. Python was already
+        # allowed, so this widens little; external folders stay denied, network tools stay denied.
+        "bash": {"*": "allow", "curl *": "deny", "wget *": "deny", "Invoke-WebRequest *": "deny", "pip *": "deny", "git push *": "deny"},
     },
 }
 PROMPTS = {
