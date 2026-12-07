@@ -24,11 +24,14 @@ resolves 13 with compaction.
 
 ## The setup that works
 
+If you used `setup.cmd` (Windows), all of this is already set: the desktop shortcut turns the verify loop on and starts
+the `lean` agent. The points below are for manual installs and for knowing what it does.
+
 - **Turn the verify loop on:** set `OPENCODE_VERIFY=1` before starting opencode. It is off by default for `lean`
   (on by default only for `tdd`); without it you get neither the failure re-prompts nor the re-check turn.
 - **Agent:** `opencode --agent lean` for everyday work, `--agent tdd` when you want tests written first (same success
   rate in our runs, about 60% slower, but you always get a test file).
-- **Plugins** (installed by `install.ps1` / `install.sh`): `verify-loop` re-prompts when the agent stops with failing
+- **Plugins** (installed by `setup.ps1`, `install.ps1` or `install.sh`): `verify-loop` re-prompts when the agent stops with failing
   or unrun checks and then adds a "check against the spec" turn (up to 2); `size-guard` refuses single writes over 250 lines;
   `tdd-guard` blocks source edits before a test exists (only for `tdd`).
 - **Limits:** context 32768 and output 8192 in `opencode.json`, matching the server's `-c`. With output 4096 long
