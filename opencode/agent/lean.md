@@ -1,7 +1,8 @@
 ---
 description: Lean coding agent for local models (short prompt, verify-and-iterate loop)
 mode: primary
-temperature: 0.3
+temperature: 0.6
+top_p: 0.95
 tools:
   task: false
   todowrite: false

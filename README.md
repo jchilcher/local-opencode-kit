@@ -22,7 +22,25 @@ test, fix, re-check against the spec, and only then stop. Built and measured on 
 | `bench/` | headless opencode benchmark: 12 small tasks with hidden tests, 4 larger projects with a hidden test ladder, mutation-based test quality check |
 | `swebench/` | SWE-bench Verified with a local model and rootless podman; `compact_swebench.py` adds compaction to mini-swe-agent |
 
-## Install
+## Quick start (Windows, NVIDIA)
+
+You need an NVIDIA card with 8 GB or more, at least 32 GB of RAM (tested with 48 GB; close other large programs) and 30 GB of free disk. The download is about 24 GB.
+
+1. Download this repository ([ZIP](https://github.com/jchilcher/local-opencode-kit/archive/refs/heads/main.zip)) and unzip it.
+2. Double-click `setup.cmd`. Windows may warn about a downloaded script: read `setup.ps1` first if you like, then choose
+   "More info" and "Run anyway".
+3. When it says Done, double-click **Local Coding AI** on your desktop. Quit opencode and the model stops, so your GPU is
+   free for games again.
+
+The setup downloads pinned, checksummed copies of llama.cpp, opencode and
+[Qwen3.6-35B-A3B](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF) (Unsloth's Q4_K_M with the draft layer), installs the agents
+and plugins below (an existing `opencode.json` is backed up), and tests that the model answers. It installs under
+`%LOCALAPPDATA%\local-coding-ai`; to uninstall, delete that folder and the shortcut; the agents and plugins are in `~/.config/opencode` (`agent/lean.md`, `agent/tdd.md`,
+`plugin/*.js`, `bin/oc-run.ps1`), and `opencode.json.bak-*` holds your previous config. Tested on one machine (RTX 4060 8 GB,
+Windows 10). The settings for larger cards are estimates. The result tables below were measured with a different Q4_K_M
+file of the same model, at temperature 0.3; the agent now ships with 0.6 and top-p 0.95.
+
+## Manual install
 
 1. Start llama-server with the model (see `docs/hardware.md`).
 2. Windows: `powershell -ExecutionPolicy Bypass -File install.ps1` - Linux/macOS: `sh install.sh`.

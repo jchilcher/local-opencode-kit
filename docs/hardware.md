@@ -2,6 +2,12 @@
 
 Measured on: RTX 4060 8 GB, 32 GB RAM, Windows 10, llama.cpp build b12900 (CUDA), Qwen3.6-35B-A3B Q4_K_M.
 
+## Current settings (used by `setup.ps1`)
+
+llama.cpp b13016, 32k context, `--n-cpu-moe 34 --fit off -fa on -ub 1024 -np 1 --jinja --top-k 20
+--spec-type draft-mtp --spec-draft-n-max 3`, thinking off. On the RTX 4060 8 GB with 48 GB RAM this decodes at about
+50 tokens/s with speculative decoding. The section below is the earlier, simpler setup without it.
+
 ## llama-server
 
 ```
