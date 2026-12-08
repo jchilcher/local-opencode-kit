@@ -1,6 +1,6 @@
 # Working with a local model in opencode: what to expect and how to succeed
 
-This kit makes Qwen3.6-35B-A3B (4-bit, 32k context, one 8 GB GPU) a usable coding agent. It is not a drop-in for a
+This kit makes Qwen3.6-35B-A3B (4-bit, 64k context, one 8 GB GPU) a usable coding agent. It is not a drop-in for a
 frontier model like Claude, and working with it the same way will disappoint you. This page says where it falls short,
 how to hand it work it can finish, and what to do when it goes wrong. Every rule here comes from a measured failure.
 
@@ -8,7 +8,7 @@ how to hand it work it can finish, and what to do when it goes wrong. Every rule
 
 | | This setup | A frontier model (e.g. Claude in Claude Code) |
 |---|---|---|
-| Context | 32k tokens, of which opencode's own system prompt takes ~11k | 200k to 1M |
+| Context | 64k tokens, of which opencode's own system prompt takes ~11k | 200k to 1M |
 | Speed | ~27-30 tokens/s writing; re-reading a long prompt takes seconds to minutes | many times faster |
 | Long-range attention | loses track of details stated far back in a long session | holds them much better |
 | Reading a spec | follows the gist, misses qualifiers ("ASCII digits only", "exactly", "at most") | catches most of them |
@@ -34,7 +34,7 @@ the `lean` agent. The points below are for manual installs and for knowing what 
 - **Plugins** (installed by `setup.ps1`, `install.ps1` or `install.sh`): `verify-loop` re-prompts when the agent stops with failing
   or unrun checks and then adds a "check against the spec" turn (up to 2); `size-guard` refuses single writes over 250 lines;
   `tdd-guard` blocks source edits before a test exists (only for `tdd`).
-- **Limits:** context 32768 and output 8192 in `opencode.json`, matching the server's `-c`. With output 4096 long
+- **Limits:** context 65536 and output 8192 in `opencode.json`, matching the server's `-c`. With output 4096 long
   writes were cut off and one project scored 0; with a context limit larger than the server's, requests fail instead
   of compacting.
 - **Scripted runs** (`opencode run`): use `oc-run.ps1` / `oc-run.sh`. `opencode run` exits as soon as the agent goes
@@ -104,7 +104,8 @@ your tests.
 
 ## Long sessions and context
 
-opencode trims old content by itself and stayed inside the 32k window in all our runs once the limits were right. But a
+opencode trims old content by itself. On small tasks that is enough. In real projects with large files a 32k window
+overflowed again and again, which is why the kit uses 64k; long sessions can still fill it. And a
 trimmed conversation is a forgetful one: details from early in the session fade. So:
 
 - **Start fresh rather than push on.** When a task spills over, ask the agent for a short progress note (what it

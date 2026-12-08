@@ -55,7 +55,21 @@ file of the same model, at temperature 0.3; the agent now ships with 0.6 and top
    `opencode --agent lean` (or `--agent tdd`). Without it the verify loop stays off for `lean`. For scripted runs: `oc-run.ps1 "task"` / `oc-run.sh "task"`.
 4. Read `docs/using.md` before your first real task: this model needs work handed to it differently than a frontier model.
 
-## Results (Qwen3.6-35B-A3B Q4_K_M, 32k context)
+## Context size: 64k since 2026-12-08
+
+We replayed 9 shipped bug fixes from two private TypeScript projects as agent tasks. A run passed only if the real
+fix's tests passed and no other test broke.
+
+| context | runs passed | context overflows | runs that hit the 20-minute limit |
+|---|---|---|---|
+| 32k | 2 of 13 | 91 | 8 |
+| 64k (KV cache `q8_0`) | **11 of 18** | 14 | 1 |
+
+At 32k the agent read a few large files, ran out of room, compacted, forgot them and read them again. At 64k, 6 of the 7
+failures still reported success, so run the tests yourself. One machine and one model, 1-2 runs per task. The kit now
+uses 64k; with `q8_0` the cache takes about the same video memory as 32k did.
+
+## Earlier results (Qwen3.6-35B-A3B Q4_K_M, 32k context)
 
 | experiment | result |
 |---|---|

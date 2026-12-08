@@ -14,7 +14,7 @@ if (Test-Server) {
     # our own server left over from an earlier session: adopt it, so it is stopped when you quit
     $proc = Get-Process llama-server -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $s.server } | Select-Object -First 1
 } else {
-    $serverArgs = "-m `"$($s.model)`" --alias qwen3.6-35b-a3b -c 32768 -ngl 99 --n-cpu-moe $($s.nCpuMoe) --fit off -fa on " +
+    $serverArgs = "-m `"$($s.model)`" --alias qwen3.6-35b-a3b -c 65536 -ctk q8_0 -ctv q8_0 -ngl 99 --n-cpu-moe $($s.nCpuMoe) --fit off -fa on " +
         "-t $($s.threads) -ub 1024 -np 1 --jinja --top-k 20 --spec-type draft-mtp --spec-draft-n-max 3 " +
         '--chat-template-kwargs "{\"enable_thinking\":false}" ' + "--host 127.0.0.1 --port $($s.port)"
     Write-Host 'Loading the model (the first start can take a few minutes)...'
