@@ -20,7 +20,7 @@ went well: not every task does, see the results below. Write-up: <https://techlo
 | `opencode/plugin/verify-loop.js` | in interactive sessions (needs `OPENCODE_VERIFY=1` for `lean`; on by default for `tdd`): re-prompts when the agent stops with failing or unrun checks, then sends one spec re-check turn |
 | `opencode/plugin/tdd-guard.js` | for the `tdd` agent: blocks source edits until a test file exists and has been run; blocks shell writes into code files |
 | `opencode/plugin/size-guard.js` | for `lean`/`tdd`: blocks any single write or edit that adds more than 250 lines to a code file (long writes break the tool call or hit the output cap) |
-| `opencode/oc-run.ps1`, `oc-run.sh` | `opencode run` plus spec re-check turns (scripted runs exit on idle, so the plugin cannot re-prompt there) |
+| `opencode/oc-run.ps1`, `oc-run.sh` | `opencode run` wrapper; optional spec re-check turns (`-Recheck N` / `RECHECK=N`, default 0) |
 | `opencode/opencode.local.json` | provider config for a plain llama-server at `http://127.0.0.1:8080/v1` |
 | `docs/using.md` | **start here**: how this model differs from a frontier model, how to give it work it can finish, and what to do when it goes wrong |
 | `docs/hardware.md` | llama-server flags for a 35B MoE on 8 GB VRAM, opencode limits, measured speeds |

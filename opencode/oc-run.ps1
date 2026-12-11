@@ -2,10 +2,11 @@
 # `opencode run` exits when the session goes idle, so the verify-loop plugin cannot re-prompt there. This wrapper runs
 # the task, then continues the same session (--continue) with a spec re-check prompt, up to -Recheck times, stopping as
 # soon as a re-check turn leaves every file unchanged. On the hard tier this turn took cronexpr from 0 to 90/90.
-# Usage:  oc-run.ps1 [-Recheck 3] [-Agent lean] [-Model swarm/pc-35b] [-Dir .] "task prompt"
+# Default 0 since 2026-12-11: on the replay baseline the turn cost 16% of passes/hour for 1 pass in 28 (docs/FINDINGS.md, test 4).
+# Usage:  oc-run.ps1 [-Recheck 0] [-Agent lean] [-Model swarm/pc-35b] [-Dir .] "task prompt"
 param(
     [Parameter(Mandatory = $true, Position = 0)][string]$Prompt,
-    [int]$Recheck = 3,
+    [int]$Recheck = 0,
     [string]$Agent = 'lean',
     [string]$Model = '',
     [string]$Dir = (Get-Location).Path

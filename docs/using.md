@@ -38,7 +38,7 @@ the `lean` agent. The points below are for manual installs and for knowing what 
   writes were cut off and one project scored 0; with a context limit larger than the server's, requests fail instead
   of compacting.
 - **Scripted runs** (`opencode run`): use `oc-run.ps1` / `oc-run.sh`. `opencode run` exits as soon as the agent goes
-  idle, so the plugin's re-check never lands there; the wrapper adds it. That one turn took a project from 0 to 90/90.
+  idle, so the plugin's re-check never lands there; the wrapper adds it. That one turn once took a project from 0 to 90/90, but it is off by default: on 28 later runs it cost 16% of passes per hour for 1 extra pass. Turn it on with `-Recheck 3` (`RECHECK=3`).
 
 ## First step on a real project: give it your tests (verify-cmd)
 
